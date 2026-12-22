@@ -1016,7 +1016,6 @@ const QUESTIONS = (function () {
   const DEVANT = { 'Monômes': 'monômes, ', 'Polynômes': 'polynômes, ', 'Développer': 'développer, ', 'Développer : identités remarquables': 'développer ', 'Factoriser': 'factoriser, ', 'Factoriser : identités remarquables': 'factoriser ', 'Image': 'image, ', 'Préimage': 'préimage, ', 'Tableau de valeurs': 'tableau de valeurs, ', 'Diagramme': 'diagramme ' };
   function nomLong(x) { const r = THEMES.find(t => t.id === x.theme).rangs.find(r => r.ex.includes(x)), d = DEVANT[r.titre.replace(/\u00a0/g, ' ')] || ''; return x.nom.includes('(' + d.slice(0, -2) + ')') ? x.nom : d + x.nom; }
   const titre = x => THEMES.find(t => t.id === x.theme).nom + ' : ' + nomLong(x);
-  const etoiles = n => n ? ' ' + '★'.repeat(n) : '';
   const Z = { SORTES: [], PAR_ID: {}, FAMILLES: [], PARTS: [], THEMES, PAR_CODE };
   function choisir(code) {
     const l = typeof code === 'string' ? lire(code) : code;
@@ -1024,12 +1023,12 @@ const QUESTIONS = (function () {
     const tot = l.reduce((a, c) => a + (c.part || 1), 0);
     for (const c of l) {
       Z.FAMILLES.push([c.x.code, titre(c.x)]); Z.PARTS.push([c.x.code, (c.part || 1) / tot]);
-      for (const e of c.etoiles) { const s = { id: c.x.code + e, nom: titre(c.x) + etoiles(e), famille: c.x.code, poids: 1 / c.etoiles.length, f: c.x.niv[e] && ((r, rc) => c.x.niv[e](r, rc, c.o)), faire: c.x.faire }; Z.SORTES.push(s); Z.PAR_ID[s.id] = s; }
+      for (const e of c.etoiles) { const s = { id: c.x.code + e, nom: titre(c.x), famille: c.x.code, poids: 1 / c.etoiles.length, f: c.x.niv[e] && ((r, rc) => c.x.niv[e](r, rc, c.o)), faire: c.x.faire }; Z.SORTES.push(s); Z.PAR_ID[s.id] = s; }
     }
     return l.length;
   }
  
-  function resume(l) { const tot = l.reduce((a, c) => a + (c.part || 1), 0), eg = egales(l); return l.map(c => titre(c.x) + c.etoiles.filter(e => e).map(e => ' ' + e + '★').join('') + (eg ? '' : ',' + NB + Math.max(1, Math.round(100 * c.part / tot)) + NB + '%')); }
+  function resume(l) { const tot = l.reduce((a, c) => a + (c.part || 1), 0), eg = egales(l); return l.map(c => titre(c.x) + (eg ? '' : ',' + NB + Math.max(1, Math.round(100 * c.part / tot)) + NB + '%')); }
  
   const themes = l => THEMES.filter(t => l.some(c => c.x.theme === t.id)).map(t => t.nom);
 
@@ -7262,9 +7261,7 @@ if (typeof module !== 'undefined') module.exports = CARTE_HTML;
 
 const TIRAGE = (function () {
   'use strict';
-  const RESTE = 0.28;
   const etoilesDe = code => QUESTIONS.SORTES.filter(s => s.famille === code).map(s => +s.id.slice(code.length));
-  function bornes() { const l = QUESTIONS.SORTES.map(s => +s.id.slice(s.famille.length)).filter(e => e > 0); return l.length ? [Math.min(...l), Math.max(...l)] : [2, 2]; }
   function creer() {
     const passe = {}, vues = [], tour = {}; let temps = 0, avant = null;
     function exercice(r) {
@@ -7273,22 +7270,16 @@ const TIRAGE = (function () {
       const c = l.filter(([f, p]) => f !== avant || p > 0.5), m = Math.min(...c.map(([f]) => passe[f])), k = c.filter(([f]) => passe[f] <= m + 1e-9), [f, p] = k[Math.floor(r() * k.length)];
       temps = m; passe[f] += (0.75 + 0.5 * r()) / p; return f;
     }
-    function etoile(r, niveau, code) {
-      const l = etoilesDe(code); if (l.length === 1) return l[0];
-      const n = Math.floor(niveau + 1e-9), s = l.slice().sort((a, b) => Math.abs(a - n) - Math.abs(b - n) || a - b)[0];
-      if (r() >= RESTE) return s;
-      const bas = l.filter(e => e < s), autres = bas.length ? bas : l.filter(e => e === s + 1);
-      return autres.length ? autres[Math.floor(r() * autres.length)] : s;
-    }
-    function prochaine(r, niveau, voulue) {
-      const code = voulue ? voulue.code : exercice(r), e = voulue ? voulue.e : etoile(r, niveau, code), id = code + e; let q = null, cle = '';
+    const etoile = (r, code) => { const l = etoilesDe(code); return l.length === 1 ? l[0] : l[Math.floor(r() * l.length)]; };
+    function prochaine(r, voulue) {
+      const code = voulue ? voulue.code : exercice(r), e = voulue ? voulue.e : etoile(r, code), id = code + e; let q = null, cle = '';
       for (let k = 0; k < 14; k++) { q = QUESTIONS.faire(id, r); cle = String(QUESTIONS.hache(id + q.t + JSON.stringify([q.fig, q.tab]) + (q.c.every(x => typeof x === 'string') ? '' : JSON.stringify(q.c[q.b])))); if (!vues.includes(cle)) break; }
       vues.push(cle); if (vues.length > 240) vues.shift(); avant = code;
       return { q, code, e, nom: QUESTIONS.PAR_ID[id].nom, cle };
     }
     return { prochaine };
   }
-  return { creer, bornes, etoilesDe };
+  return { creer, etoilesDe };
 })();
 if (typeof module !== 'undefined') module.exports = TIRAGE;
 
@@ -7453,20 +7444,17 @@ const SOLO = {"jeu": "castle", "lien": "https://outils-maths.github.io/castle-de
 const chance = p => Math.random() < p, pick = a => a[Math.floor(Math.random() * a.length)];
 const CDS = {used: new Set()}, TEM_N = {}; let TALLY = {}, EST_N = {};
 const CD_CYCLE = 1.4;
-const CD_GOLD = {}; for (const e of [0, 1, 2, 3, 4]) CD_GOLD[e] = Math.round(SOLO.or * (CARTE_HTML.TEMPS[e] + CD_CYCLE));
-const cdOr = (q, e) => Math.round(SOLO.or * (CARTE_HTML.temps(q, e) + CD_CYCLE));
+const CD_OR = (() => { let s = 0; for (const [code, part] of QUESTIONS.PARTS){ const l = TIRAGE.etoilesDe(code); for (const e of l) s += part / l.length * CARTE_HTML.temps(QUESTIONS.faire(code + e, QUESTIONS.generateur(QUESTIONS.hache('or' + code + e))), e); } return Math.round(SOLO.or * (s + CD_CYCLE)); })();
+const CD_GOLD = {}; for (const e of [0, 1, 2, 3, 4]) CD_GOLD[e] = CD_OR;
 const CD_STK = {step: 1, max: SOLO.serie || 5};
 const cdStreak = (n, mul) => Math.round(Math.min(CD_STK.max, CD_STK.step * Math.max(0, n - 2)) * (mul || 1));
- 
-const CD_BORNES = TIRAGE.bornes(), CD_TIER = {};
-for (const [t, hard] of [[1, 0], [2, .3], [3, .55]]) CD_TIER[t] = {min: CD_BORNES[0], max: t === 1 && CD_BORNES[1] === 4 && CD_BORNES[0] < 4 ? 3.99 : CD_BORNES[1] + .99, hard};
+const CD_TIER = {}; for (const t of [1, 2, 3]) CD_TIER[t] = {min: 1, max: 2.99, hard: 0};
 const CD_TIRAGE = TIRAGE.creer(), RETRY_P = .6, RETRY_MAX = 3;
 function cdNext(pl){
-  const lo = Math.floor(pl.lmin), hi = Math.floor(pl.lmax), base = Math.max(lo, Math.min(hi, Math.floor(pl.lvl))), hard = base < hi && chance(pl.pHard || 0);
   pl.retry = (pl.retry || []).filter(R => QUESTIONS.PAR_ID[R.code + R.e]);
-  const R = pl.retry[0], again = !!R && chance(RETRY_P), x = CD_TIRAGE.prochaine(Math.random, base + (hard ? 1 : 0), again ? R : null), h = CARTE_HTML.question(x.q);
+  const R = pl.retry[0], again = !!R && chance(RETRY_P), x = CD_TIRAGE.prochaine(Math.random, again ? R : null), h = CARTE_HTML.question(x.q);
   pl.hist = (pl.hist || []).concat(x.code).slice(-20); pl.cnt[x.code] = (pl.cnt[x.code] || 0) + 1;
-  return {ui: 'qcm', kind: x.code, fmt: 'c', fam: x.code + x.e, code: x.code, e: x.e, lv: x.e || 2, hard: x.e > base, again, key: x.cle, prompt: '', gold: cdOr(x.q, x.e),
+  return {ui: 'qcm', kind: x.code, fmt: 'c', fam: x.code + x.e, code: x.code, e: x.e, lv: 2, hard: false, again, key: x.cle, prompt: '', gold: CD_OR,
     q: '<div class="cqb">' + h.texte + h.tableau + h.image + '</div>', fig: !!h.image, dessins: typeof x.q.c[0] === 'object', long: Math.max(...x.q.c.map(c => typeof c === 'string' ? FRACTIONS.a(c) ? c.replace(/[{}|√∛^]/g, '').length * .7 : c.length : 0)),
     qcm: {choices: h.choix.map((t, i) => ({h: t, ok: i === x.q.b})), ans: x.q.b}, aH: h.choix[x.q.b], det: () => h.detail};
 }
@@ -7484,7 +7472,7 @@ function cdAdapt(pl, ok, hard){
   if (ok){ pl.stk = (pl.stk || 0) + 1; pl.lvl = Math.min(pl.lmax, pl.lvl + (pl.nAns <= DIF.nFast ? DIF.up0 : pl.stk >= 2 ? DIF.up : DIF.upLone)); }
   else { pl.stk = 0; pl.lvl = Math.max(pl.lmin, pl.lvl - DIF.down); }
 }
-const SOLO_PLUS = (CD_BORNES[0] < CD_BORNES[1] ? 'questions plus difficiles, ' : '') + 'plus d’ennemis';
+const SOLO_PLUS = 'plus d’ennemis';
 
 
 

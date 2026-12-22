@@ -2362,7 +2362,6 @@ const QUESTIONS = (function () {
   const DEVANT = { 'Monômes': 'monômes, ', 'Polynômes': 'polynômes, ', 'Développer': 'développer, ', 'Développer : identités remarquables': 'développer ', 'Factoriser': 'factoriser, ', 'Factoriser : identités remarquables': 'factoriser ', 'Image': 'image, ', 'Préimage': 'préimage, ', 'Tableau de valeurs': 'tableau de valeurs, ', 'Diagramme': 'diagramme ' };
   function nomLong(x) { const r = THEMES.find(t => t.id === x.theme).rangs.find(r => r.ex.includes(x)), d = DEVANT[r.titre.replace(/\u00a0/g, ' ')] || ''; return x.nom.includes('(' + d.slice(0, -2) + ')') ? x.nom : d + x.nom; }
   const titre = x => THEMES.find(t => t.id === x.theme).nom + ' : ' + nomLong(x);
-  const etoiles = n => n ? ' ' + '★'.repeat(n) : '';
   const Z = { SORTES: [], PAR_ID: {}, FAMILLES: [], PARTS: [], THEMES, PAR_CODE };
   function choisir(code) {
     const l = typeof code === 'string' ? lire(code) : code;
@@ -2370,12 +2369,12 @@ const QUESTIONS = (function () {
     const tot = l.reduce((a, c) => a + (c.part || 1), 0);
     for (const c of l) {
       Z.FAMILLES.push([c.x.code, titre(c.x)]); Z.PARTS.push([c.x.code, (c.part || 1) / tot]);
-      for (const e of c.etoiles) { const s = { id: c.x.code + e, nom: titre(c.x) + etoiles(e), famille: c.x.code, poids: 1 / c.etoiles.length, f: c.x.niv[e] && ((r, rc) => c.x.niv[e](r, rc, c.o)), faire: c.x.faire }; Z.SORTES.push(s); Z.PAR_ID[s.id] = s; }
+      for (const e of c.etoiles) { const s = { id: c.x.code + e, nom: titre(c.x), famille: c.x.code, poids: 1 / c.etoiles.length, f: c.x.niv[e] && ((r, rc) => c.x.niv[e](r, rc, c.o)), faire: c.x.faire }; Z.SORTES.push(s); Z.PAR_ID[s.id] = s; }
     }
     return l.length;
   }
  
-  function resume(l) { const tot = l.reduce((a, c) => a + (c.part || 1), 0), eg = egales(l); return l.map(c => titre(c.x) + c.etoiles.filter(e => e).map(e => ' ' + e + '★').join('') + (eg ? '' : ',' + NB + Math.max(1, Math.round(100 * c.part / tot)) + NB + '%')); }
+  function resume(l) { const tot = l.reduce((a, c) => a + (c.part || 1), 0), eg = egales(l); return l.map(c => titre(c.x) + (eg ? '' : ',' + NB + Math.max(1, Math.round(100 * c.part / tot)) + NB + '%')); }
  
   const themes = l => THEMES.filter(t => l.some(c => c.x.theme === t.id)).map(t => t.nom);
 
@@ -8584,9 +8583,7 @@ if (typeof module !== 'undefined') module.exports = CARTE_HTML;
 
 const TIRAGE = (function () {
   'use strict';
-  const RESTE = 0.28;
   const etoilesDe = code => QUESTIONS.SORTES.filter(s => s.famille === code).map(s => +s.id.slice(code.length));
-  function bornes() { const l = QUESTIONS.SORTES.map(s => +s.id.slice(s.famille.length)).filter(e => e > 0); return l.length ? [Math.min(...l), Math.max(...l)] : [2, 2]; }
   function creer() {
     const passe = {}, vues = [], tour = {}; let temps = 0, avant = null;
     function exercice(r) {
@@ -8595,22 +8592,16 @@ const TIRAGE = (function () {
       const c = l.filter(([f, p]) => f !== avant || p > 0.5), m = Math.min(...c.map(([f]) => passe[f])), k = c.filter(([f]) => passe[f] <= m + 1e-9), [f, p] = k[Math.floor(r() * k.length)];
       temps = m; passe[f] += (0.75 + 0.5 * r()) / p; return f;
     }
-    function etoile(r, niveau, code) {
-      const l = etoilesDe(code); if (l.length === 1) return l[0];
-      const n = Math.floor(niveau + 1e-9), s = l.slice().sort((a, b) => Math.abs(a - n) - Math.abs(b - n) || a - b)[0];
-      if (r() >= RESTE) return s;
-      const bas = l.filter(e => e < s), autres = bas.length ? bas : l.filter(e => e === s + 1);
-      return autres.length ? autres[Math.floor(r() * autres.length)] : s;
-    }
-    function prochaine(r, niveau, voulue) {
-      const code = voulue ? voulue.code : exercice(r), e = voulue ? voulue.e : etoile(r, niveau, code), id = code + e; let q = null, cle = '';
+    const etoile = (r, code) => { const l = etoilesDe(code); return l.length === 1 ? l[0] : l[Math.floor(r() * l.length)]; };
+    function prochaine(r, voulue) {
+      const code = voulue ? voulue.code : exercice(r), e = voulue ? voulue.e : etoile(r, code), id = code + e; let q = null, cle = '';
       for (let k = 0; k < 14; k++) { q = QUESTIONS.faire(id, r); cle = String(QUESTIONS.hache(id + q.t + JSON.stringify([q.fig, q.tab]) + (q.c.every(x => typeof x === 'string') ? '' : JSON.stringify(q.c[q.b])))); if (!vues.includes(cle)) break; }
       vues.push(cle); if (vues.length > 240) vues.shift(); avant = code;
       return { q, code, e, nom: QUESTIONS.PAR_ID[id].nom, cle };
     }
     return { prochaine };
   }
-  return { creer, bornes, etoilesDe };
+  return { creer, etoilesDe };
 })();
 if (typeof module !== 'undefined') module.exports = TIRAGE;
 
@@ -8688,15 +8679,14 @@ const LIEN_JUSTE = LIENS.ouvrir(JEU_CARTE, PROF, QUESTIONS);
 
 const BANQUE_CARTE = (function () {
   'use strict';
-  const sortes = {}; QUESTIONS.FAMILLES.forEach(([code, nom], i) => { const l = TIRAGE.etoilesDe(code).map(e => e || 2); sortes[code] = { nom, poids: QUESTIONS.PARTS[i][1], niv: [Math.min(...l), Math.max(...l)] }; });
-  const [LO, HI] = TIRAGE.bornes(), etoiles = niv => LO + (Math.max(1, Math.min(4, niv == null ? 1 : niv)) - 1) / 3 * (HI - LO);
+  const NIV = 2, sortes = {}; QUESTIONS.FAMILLES.forEach(([code, nom], i) => { sortes[code] = { nom, poids: QUESTIONS.PARTS[i][1], niv: [1, 4] }; });
   const T = TIRAGE.creer();
   function fais(x) {
     const h = CARTE_HTML.question(x.q);
-    return { sorte: x.code, forme: String(x.e), niv: x.e || 2, texte: h.texte + h.tableau, image: h.image, choix: h.choix.map((t, i) => ({ t, ok: i === x.q.b })), detail: h.detail ? [h.detail] : [], cle: x.cle, calc: false, tref: CARTE_HTML.temps(x.q, x.e) };
+    return { sorte: x.code, forme: String(x.e), niv: NIV, texte: h.texte + h.tableau, image: h.image, choix: h.choix.map((t, i) => ({ t, ok: i === x.q.b })), detail: h.detail ? [h.detail] : [], cle: x.cle, calc: false, tref: CARTE_HTML.temps(x.q, x.e) };
   }
-  const pick = (r, niv) => { const n = etoiles(niv), b = Math.floor(n); return fais(T.prochaine(r, b + (r() < n - b ? 1 : 0))); };
-  function make(sorte, niv, r, forme) { const l = TIRAGE.etoilesDe(sorte); if (!l.length) return null; const n = etoiles(niv), e = forme != null && l.includes(+forme) ? +forme : l.slice().sort((a, b) => Math.abs(a - n) - Math.abs(b - n))[0]; return fais(T.prochaine(r, n, { code: sorte, e })); }
+  const pick = r => fais(T.prochaine(r));
+  function make(sorte, niv, r, forme) { const l = TIRAGE.etoilesDe(sorte); if (!l.length) return null; return fais(T.prochaine(r, { code: sorte, e: forme != null && l.includes(+forme) ? +forme : l[Math.floor(r() * l.length)] })); }
   return { id: 'carte', titre: '', sortes, make, pick, niveau: BANQUE_OUTILS.NIVEAU, oublier() {} };
 })();
 
@@ -10130,12 +10120,8 @@ const CARTE = (function () {
   Z.lien = (/[?&]c=(\w+)/.exec(JEU_CARTE.lien || '') || [])[1] || '';
 
  
-  const T = TIRAGE.creer(), [LO, HI] = TIRAGE.bornes();
-  Z.tirer = (niv, r) => {
-    const n = LO + (niv - 1) / 3 * (HI - LO), b = Math.floor(n), x = T.prochaine(r, b + (r() < n - b ? 1 : 0));
-    return { niv: x.e || 2, tref: CARTE_HTML.temps(x.q, x.e) + POSE };
-  };
-  Z.etoiles = q => +q.forme ? '★'.repeat(+q.forme) : '';
+  const T = TIRAGE.creer();
+  Z.tirer = (niv, r) => { const x = T.prochaine(r); return { niv: 2, tref: CARTE_HTML.temps(x.q, x.e) + POSE }; };
 
 
 
@@ -10460,7 +10446,7 @@ const Jeu = (function () {
     $('#qIn').innerHTML = q.texte + (q.image ? '<div class="img">' + q.image + '</div>' : '');
     $('#choix').innerHTML = q.choix.map((c, i) => '<button class="ch" data-i="' + i + '"><kbd>' + (i + 1) + '</kbd><span>' + c.t + '</span></button>').join('');
     mathify($('#qIn')); mathify($('#choix'));
-    $('#qTitre').textContent = 'Question' + (CARTE.etoiles(q) ? NBSP + CARTE.etoiles(q) : '');
+    $('#qTitre').textContent = 'Question';
     ajusterQuestion();
     calc.autoriser(q.calc !== false);
   }
@@ -10856,7 +10842,7 @@ const App = (function () {
     const p = Fenetre.ouvrir('<h3>' + verbe + '</h3>' +
       '<div class="lib">Format du duel</div><div class="ligne"><div class="seg" id="oType"><button data-t="duree">Une durée</button><button data-t="manches">Des manches</button></div></div>' +
       '<div class="ligne"><div class="seg" id="oVal"></div></div><p class="note" id="oNote"></p>' +
-      (robot ? '' : '<label class="case"><input type="checkbox" id="oAide"' + (o.aide ? ' checked' : '') + '><span>Proposer l’aide à celui qui est mené<small>Active seulement si vous la cochez tous les deux : questions au niveau de chacun et bonus de rattrapage.</small></span></label>') +
+      (robot ? '' : '<label class="case"><input type="checkbox" id="oAide"' + (o.aide ? ' checked' : '') + '><span>Proposer l’aide à celui qui est mené<small>Active seulement si vous la cochez tous les deux : bonus de rattrapage.</small></span></label>') +
       (hand ? '<p class="puce or" style="margin-top:.6em;white-space:normal;border-radius:.6em">' + texteHandicap(hand, hand.pour === 'a' ? moi.prenom : j.prenom) + ' (avec l’aide)</p>' : '') +
       '<div class="actions"><button class="b2" id="oNon">Annuler</button><button class="b1" id="oOui">' + (robot ? 'Jouer' : j.etat === 'libre' ? 'Envoyer l’invitation' : 'Réserver') + '</button></div>', { nom: 'options' });
     const rendre = () => {
@@ -10912,7 +10898,7 @@ const App = (function () {
     return '<div class="pan prep"><div class="vs">' + j(monRole) + '<span class="x">VS</span>' + j(lui) + '</div>' +
       '<div class="ligne" style="justify-content:center"><span class="puce">' + texteFormat(options.format) + '</span><span class="puce or" id="pAide" hidden>Aide activée</span></div>' +
       '<div class="regles">' + REGLES3.map(r => '<div class="regle"><canvas data-v="' + r[0] + '"></canvas><p>' + r[1].replace('@N', CQ.TAILLES[CQ.tailleDe(options.format)].remparts) + '</p></div>').join('') + '</div>' +
-      (robot ? '' : '<label class="case"><input type="checkbox" id="pAideC"><span>Aide à celui qui est mené<small>Active si vous la cochez tous les deux : questions au niveau de chacun, bonus de rattrapage.' +
+      (robot ? '' : '<label class="case"><input type="checkbox" id="pAideC"><span>Aide à celui qui est mené<small>Active si vous la cochez tous les deux : bonus de rattrapage.' +
         (H ? ' ' + texteHandicap({ niveau: H.niveau || 1, n: H.n || 2 }, noms[H.pour].prenom) + '.' : '') + '</small></span></label>') +
       '<div class="actions"><button class="b3" id="pRegles">Toutes les règles</button><span style="flex:1"></span><button class="b2" id="pNon">Annuler</button><button class="b1" id="pPret">Prêt !</button></div></div>';
   }
@@ -11111,20 +11097,16 @@ const Regles = (function () {
     ['chateau', '<b>Château adverse</b> : une attaque coûte ' + Rg.CHATEAU + ' troupes et casse un rempart. ' + CQ.TAILLES.S.remparts + ' remparts cassés : tu gagnes tout de suite !'],
     ['fin', 'À la fin du temps, celui qui a <b>le plus de cases</b> gagne.'],
   ];
-  function gains() {
-    const [a, b] = TIRAGE.bornes(), g = e => (e + 1) + NBSP + 'troupes';
-    return a === b ? 'une bonne réponse rapporte ' + g(a) + '.' : 'plus une question a d’étoiles, plus elle rapporte (' + g(a) + ' avec ' + '★'.repeat(a) + ', ' + g(b) + ' avec ' + '★'.repeat(b) + ').';
-  }
   function ouvrir() {
     const P = Jeu.P, aide = P && P.st && P.st.cfg.aide;
     Fenetre.ouvrir('<h3>Règles du jeu</h3><div class="regles">' +
       LIGNES.map(r => '<div class="regle"><canvas data-v="' + r[0] + '"></canvas><p>' + r[1] + '</p></div>').join('') + '</div>' +
       '<details class="plus"' + (aide ? ' open' : '') + '><summary>Plus de détails</summary>' +
-      '<p><b>Gain</b> : ' + gains() + ' 2, 4 ou 7 bonnes réponses de suite : +1, +2 ou +3 troupes à chaque bonne réponse.</p>' +
+      '<p><b>Gain</b> : une bonne réponse rapporte 3 troupes. 2, 4 ou 7 bonnes réponses de suite : +1, +2 ou +3 troupes à chaque bonne réponse.</p>' +
       '<p><b>Erreur</b> : la correction reste affichée 5 secondes. Réponse fausse trop rapide (clic au hasard) : 8 secondes, puis 12.</p>' +
       '<p><b>Château</b> : une seule attaque par bonne réponse. Les cases qui touchent un château coûtent ' + (Rg.ADVERSE + Rg.PROTEGE) + ' troupes. Ton château est attaqué ? Reprends les cases qui le touchent : tes remparts sont réparés.</p>' +
       '<p><b>Égalité</b> à la fin du temps : le plus de bonnes réponses gagne. En manches : 2 minutes par manche.</p>' +
-      '<p' + (aide ? ' style="color:#ffe9a8"' : '') + '><b>Avec l’aide</b> (si les deux joueurs l’ont cochée) : chacun a des questions à son niveau, toutes valent ' + Rg.AIDE_BASE + ' troupes, et celui qui est mené reçoit un bonus de rattrapage (+1 à +4 troupes par bonne réponse).</p>' +
+      '<p' + (aide ? ' style="color:#ffe9a8"' : '') + '><b>Avec l’aide</b> (si les deux joueurs l’ont cochée) : celui qui est mené reçoit un bonus de rattrapage (+1 à +4 troupes par bonne réponse).</p>' +
       '<p class="note">Clavier : <kbd>1</kbd> à <kbd>4</kbd> pour répondre, <kbd>F</kbd> plein écran, <kbd>R</kbd> règles.</p></details>' +
       '<div class="actions"><button class="b1" id="rOk">Fermer</button></div>', { nom: 'regles' });
     vignettes($('#modale'));
@@ -11294,7 +11276,7 @@ const Prof = (function () {
     return '<h3>Comment ça marche</h3>' +
       '<p><b>1. Le lien.</b> Onglet « Le jeu » : copie le lien des élèves dans Classroom, ou montre son code QR. Les élèves qui l’ouvrent arrivent tous dans la même salle.</p>' +
       '<p><b>2. Les élèves</b> tapent un prénom, choisissent un avatar, puis « Adversaire au hasard », un camarade de la liste, ou le Robot (toujours libre : utile si la classe est impaire). Un camarade déjà en duel peut être réservé : l’invitation part à la fin de son duel.</p>' +
-      '<p><b>3. Le duel.</b> Chaque bonne réponse donne des troupes pour prendre des cases de l’île ; plus la question a d’étoiles, plus elle rapporte. Le plus de cases à la fin du temps gagne, ou celui qui prend le château adverse. Format au choix de celui qui invite : 3, 5 ou 8 minutes, ou 1 à 3 manches gagnantes. L’aide à celui qui est mené n’est active que si les deux joueurs la cochent.</p>' +
+      '<p><b>3. Le duel.</b> Chaque bonne réponse donne des troupes pour prendre des cases de l’île. Le plus de cases à la fin du temps gagne, ou celui qui prend le château adverse. Format au choix de celui qui invite : 3, 5 ou 8 minutes, ou 1 à 3 manches gagnantes. L’aide à celui qui est mené n’est active que si les deux joueurs la cochent.</p>' +
       '<p><b>4. Les résultats</b> sont enregistrés tout seuls à chaque réponse : par élève, par exercice, et pour Excel (onglet « Résultats »). « Vider la salle » efface les joueurs, les duels et les résultats.</p>' +
       '<p><b>Fermer le jeu</b> : tout s’arrête chez les élèves, et plus personne n’entre jusqu’à « Rouvrir le jeu ».</p>' +
       '<p><b>En direct</b> : joueurs, duels en cours (bouton « Regarder » pour montrer un duel au beamer), classement du jour ; « Faire sortir » ou « Renommer » un joueur.</p>' +

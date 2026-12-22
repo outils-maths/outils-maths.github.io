@@ -5468,7 +5468,6 @@ const QUESTIONS = (function () {
   const DEVANT = { 'Monômes': 'monômes, ', 'Polynômes': 'polynômes, ', 'Développer': 'développer, ', 'Développer : identités remarquables': 'développer ', 'Factoriser': 'factoriser, ', 'Factoriser : identités remarquables': 'factoriser ', 'Image': 'image, ', 'Préimage': 'préimage, ', 'Tableau de valeurs': 'tableau de valeurs, ', 'Diagramme': 'diagramme ' };
   function nomLong(x) { const r = THEMES.find(t => t.id === x.theme).rangs.find(r => r.ex.includes(x)), d = DEVANT[r.titre.replace(/\u00a0/g, ' ')] || ''; return x.nom.includes('(' + d.slice(0, -2) + ')') ? x.nom : d + x.nom; }
   const titre = x => THEMES.find(t => t.id === x.theme).nom + ' : ' + nomLong(x);
-  const etoiles = n => n ? ' ' + '★'.repeat(n) : '';
   const Z = { SORTES: [], PAR_ID: {}, FAMILLES: [], PARTS: [], THEMES, PAR_CODE };
   function choisir(code) {
     const l = typeof code === 'string' ? lire(code) : code;
@@ -5476,11 +5475,11 @@ const QUESTIONS = (function () {
     const tot = l.reduce((a, c) => a + (c.part || 1), 0);
     for (const c of l) {
       Z.FAMILLES.push([c.x.code, titre(c.x)]); Z.PARTS.push([c.x.code, (c.part || 1) / tot]);
-      for (const e of c.etoiles) { const s = { id: c.x.code + e, nom: titre(c.x) + etoiles(e), famille: c.x.code, poids: 1 / c.etoiles.length, f: c.x.niv[e] && ((r, rc) => c.x.niv[e](r, rc, c.o)), faire: c.x.faire }; Z.SORTES.push(s); Z.PAR_ID[s.id] = s; }
+      for (const e of c.etoiles) { const s = { id: c.x.code + e, nom: titre(c.x), famille: c.x.code, poids: 1 / c.etoiles.length, f: c.x.niv[e] && ((r, rc) => c.x.niv[e](r, rc, c.o)), faire: c.x.faire }; Z.SORTES.push(s); Z.PAR_ID[s.id] = s; }
     }
     return l.length;
   }
-  function resume(l) { const tot = l.reduce((a, c) => a + (c.part || 1), 0), eg = egales(l); return l.map(c => titre(c.x) + c.etoiles.filter(e => e).map(e => ' ' + e + '★').join('') + (eg ? '' : ',' + NB + Math.max(1, Math.round(100 * c.part / tot)) + NB + '%')); }
+  function resume(l) { const tot = l.reduce((a, c) => a + (c.part || 1), 0), eg = egales(l); return l.map(c => titre(c.x) + (eg ? '' : ',' + NB + Math.max(1, Math.round(100 * c.part / tot)) + NB + '%')); }
   const themes = l => THEMES.filter(t => l.some(c => c.x.theme === t.id)).map(t => t.nom);
   function faire(id, r, gc) {
     const s = Z.PAR_ID[id];
