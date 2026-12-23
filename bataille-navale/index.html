@@ -2206,7 +2206,7 @@ const QUESTIONS = (function () {
     3: (r, rc, o) => { const f = rc(); if (o.r && f < 0.4) { const [b, n] = un(r, [[2, 4], [2, 5], [3, 4], [20, 2], [30, 2], [40, 2], [50, 2], [10, 5]]); return puisR(r, b, n, rc() < 0.5); } if (o.d && f > 0.65) return puiD(r, ...un(r, [[1, 4], [1, 5], [2, 4], [3, 4], [5, 3]])); const [b, n] = un(r, [[2, 6], [3, 4], [4, 3], [5, 3], [20, 3], [30, 3], [200, 2], [300, 2], [400, 2], [500, 2], [110, 2], [120, 2], [600, 2], [700, 2], [900, 2], [100, 3], [10, 7]]); return pui(r, b, n); }
   });
   rang(puis, 'Propriétés');
-  const SEULE = 'Écris avec un seul exposant';
+  const SEULE = 'Écris avec une seule puissance';
   const bases = (r, rc, l, o) => { const L = l >= 2 && rc() < 0.5, neg = o.r && rc() < 0.4; const b = L ? un(rc, ['a', 'x', 'b', 'y']) : ent(r, 2, l > 1 ? 12 : 9); return neg && !L ? '(−' + (b > 9 ? b - 8 : b) + ')' : o.d && !L && rc() < 0.4 ? nb(ent(r, 2, 9) / 10) : String(b); };
   const carre = b => /^\d+$/.test(b) ? String(b * b) : /^[a-z]$/.test(b) ? '(2' + b + ')' : null;
   const REG = { a: 'On additionne les exposants', s: 'On soustrait les exposants', m: 'On multiplie les exposants', b: 'Même exposant : on multiplie les bases' };
