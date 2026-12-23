@@ -84,7 +84,6 @@ input[type=text]{font:inherit;font-size:1.25rem;font-weight:bold;width:100%;padd
 #h-score .sc.mienne{box-shadow:0 0 0 3px #fff}
 #h-chrono.presse{background:#b3261e}
 #h-chrono{transition:background-color .3s;display:flex;align-items:center;padding:0 .8em;border-radius:10px;background:rgba(18,14,38,.88);font-size:1.6rem;font-variant-numeric:tabular-nums;color:#fff}
-#h-carte{position:absolute;top:.7rem;right:.8rem;width:13rem;height:9.5rem;border-radius:12px;background:rgba(18,14,38,.55)}
 #h-batt{position:absolute;left:1rem;bottom:1rem;width:15rem;padding:.55rem .7rem;border-radius:14px;background:rgba(18,14,38,.86);border:2px solid #3b3766}
 #h-batt .titre{display:flex;justify-content:space-between;align-items:baseline;font-size:.9rem;color:#cfc9ee;margin-bottom:.3rem}
 #h-batt .titre b{font-size:1.2rem;color:#fff}
@@ -106,7 +105,7 @@ input[type=text]{font:inherit;font-size:1.25rem;font-weight:bold;width:100%;padd
 #hud,#q-choix{direction:ltr}.tk{display:inline-block;direction:ltr;white-space:nowrap}
 body[dir=rtl] .votes,body[dir=rtl] .votes .carte,body[dir=rtl] #fin-buteurs,body[dir=rtl] #fin .equipes,body[dir=rtl] #fin h3{text-align:right}body[dir=rtl] .votes .carte.tete::after,body[dir=rtl] .votes .carte.imposee::after{right:auto;left:.4rem}
 body[dir=rtl] #fin-buteurs td:last-child{text-align:left}body[dir=rtl] #fin-buteurs i{margin:0 0 0 .45em}
-body[dir=rtl] #h-touches span,body[dir=rtl] #h-viser,body[dir=rtl] #h-cam,body[dir=rtl] #h-vit,body[dir=rtl] #h-batt .titre,body[dir=rtl] #h-batt .titre *,body[dir=rtl] .repere span,body[dir=rtl] #q-attente,body[dir=rtl] #h-chrono,body[dir=rtl] #h-plein{direction:rtl}body[dir=rtl] #h-touches .tk{direction:ltr}
+body[dir=rtl] #h-touches span,body[dir=rtl] #h-viser,body[dir=rtl] #h-cam,body[dir=rtl] #h-vit,body[dir=rtl] #h-batt .titre,body[dir=rtl] #h-batt .titre *,body[dir=rtl] .repere span,body[dir=rtl] #q-attente,body[dir=rtl] #h-chrono,body[dir=rtl] #h-plein{direction:rtl}body[dir=rtl] #h-touches .tk{direction:ltr}body[dir=rtl] #h-touches{align-items:flex-end}
 #q-tab table{border-collapse:collapse;margin:0 0 .45rem;font-size:1.05rem}#q-tab th,#q-tab td{border:2px solid #45506a;padding:.15em .6em;text-align:center}#q-tab th{background:#e3e7f2;text-align:left}#q-tab td.vide{background:#fff1a8;font-weight:bold;color:#c0392b}
 #q-choix{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem}
 .rep{display:flex;align-items:center;gap:.45rem;padding:.35rem .5rem;border-radius:10px;border:3px solid var(--c);background:#fff;cursor:pointer;font-size:1.1rem;font-weight:bold;line-height:1.2;min-height:3rem}
@@ -120,7 +119,7 @@ body[dir=rtl] #h-touches span,body[dir=rtl] #h-viser,body[dir=rtl] #h-cam,body[d
 #q-fig{flex:none;width:16rem;height:9rem}#q-fig canvas{display:block;width:100%;height:100%}
 #h-q.q-juste{box-shadow:0 0 0 4px #3fe07f,0 8px 30px rgba(0,0,0,.45)}
 #h-cam{position:absolute;right:1rem;top:50%;font-size:1rem;font-weight:bold;font-size:.85rem;color:#cfc9ee;background:rgba(18,14,38,.7);padding:.3em .6em;border-radius:8px}
-#h-touches{position:absolute;left:50%;top:6.3rem;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem 1.1rem;background:rgba(18,14,38,.82);padding:.5rem .9rem;border-radius:12px;font-size:.95rem;max-width:90vw}
+#h-touches{position:absolute;right:.8rem;top:3.2rem;display:flex;flex-direction:column;align-items:flex-start;gap:.3em;background:rgba(18,14,38,.66);padding:.45em .65em;border-radius:.7em;font-size:max(10px,.62rem);line-height:1.3;color:#e6e2fa}#h-touches kbd{min-width:1.5em;padding:0 .35em;border-radius:4px;box-shadow:0 1px 0 #8d99a8}
 #h-touches span{white-space:nowrap}
 #h-plein{position:absolute;left:50%;top:10.6rem;transform:translateX(-50%);pointer-events:auto}
 #h-fleche{position:absolute;left:0;top:0;will-change:transform;width:0;height:0;border-left:1.6rem solid #fff;border-top:.9rem solid transparent;border-bottom:.9rem solid transparent;filter:drop-shadow(0 0 4px #000)}
@@ -136,10 +135,10 @@ body.spect #h-batt,body.spect #h-q,body.spect #h-touches,body.spect #h-plein,bod
 #volet{position:fixed;inset:0;background:#120d24;opacity:0;pointer-events:none}
 #avis{position:fixed;left:50%;top:1rem;transform:translateX(-50%);background:#2b2350;border:2px solid #ffd84a;padding:.5em 1em;border-radius:10px;font-size:1rem;z-index:5;max-width:90vw}
 #coin{position:fixed;right:.8rem;bottom:.8rem;z-index:4}
-body:has(#hud:not([hidden])) #coin{bottom:auto;top:11rem}
+body:has(#hud:not([hidden])) #coin{bottom:auto;top:.7rem}body:has(#hud:not([hidden])) #coin button{font-size:.8rem;padding:.35em .7em}
 #erreur-gl{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.4rem;padding:2rem;text-align:center}
 body.demo #coin{display:none}
-@media (max-width:1100px){#h-q{left:13.4rem;right:.6rem;bottom:.6rem;transform:none;width:auto;min-width:0;padding:.45rem .6rem .55rem}#h-batt{bottom:.6rem;left:.6rem;width:12rem}.rep{font-size:1rem;min-height:2.6rem;padding:.25rem .4rem}#h-carte{width:9rem;height:6.5rem}}
+@media (max-width:1100px){#h-q{left:13.4rem;right:.6rem;bottom:.6rem;transform:none;width:auto;min-width:0;padding:.45rem .6rem .55rem}#h-batt{bottom:.6rem;left:.6rem;width:12rem}.rep{font-size:1rem;min-height:2.6rem;padding:.25rem .4rem}}
 @media (max-width:760px){#q-choix{grid-template-columns:1fr 1fr}#salle,#fin{width:96vw}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #prof{position:fixed;right:0;top:0;bottom:0;width:min(470px,42vw);overflow:auto;background:rgba(18,14,38,.95);border-left:2px solid #3b3766;padding:14px 18px 64px;font-size:.95rem;-webkit-user-select:text;user-select:text;z-index:4}
@@ -166,7 +165,7 @@ html:not(.joueur) #coin{right:auto;left:12px}
 #p-pourquoi{color:#ffd84a;font-size:.9rem}#p-pourquoi:empty{display:none}
 .joueur #prof,.joueur #p-ouvrir,.joueur #demo-barre{display:none}
 body.demo #prof,body.demo #p-ouvrir{display:none}
-body.tableau-de-bord #h-score,body.tableau-de-bord #h-centre{left:calc((100% - min(470px,42vw)) / 2)}body.tableau-de-bord #h-carte{right:auto;left:.8rem;top:3.6rem}
+body.tableau-de-bord #h-score,body.tableau-de-bord #h-centre{left:calc((100% - min(470px,42vw)) / 2)}
 </style>
 </head>
 <body>
@@ -207,7 +206,7 @@ if (/[?&]joueur(=|&|$)/.test(location.search)) document.documentElement.classNam
   <div class="pied"><button class="gros" id="seul" data-t="seul" hidden>Jouer maintenant</button><button class="calme" id="changer" data-t="changer">Changer de prénom ou d'apparence</button><button class="calme" id="mains-revoir">Où mettre mes mains ?</button></div>
   <h3 data-t="comment">Comment on joue</h3>
   <p style="margin:.2rem 0;line-height:1.5"><span data-r="regle_touches"><kbd data-code="KeyW">W</kbd> <kbd data-code="KeyA">A</kbd> <kbd data-code="KeyS">S</kbd> <kbd data-code="KeyD">D</kbd> ou flèches : conduire · <kbd>Espace</kbd> sauter, deux fois : coup de boutoir · <kbd>Maj</kbd> turbo · <kbd>C</kbd> caméra</span><br>
-  <span data-r="regle_batterie">La batterie se vide en roulant, deux fois plus vite avec le turbo. <b>Réponds juste à la question en bas de l'écran</b> (clic ou touches <kbd>1</kbd> à <kbd>4</kbd>) pour la recharger. Batterie vide : la voiture roule quatre fois moins vite. Marque dans le but sous la colonne de lumière dorée.</span></p>
+  <span data-r="regle_batterie">La batterie se vide en roulant, deux fois plus vite avec le turbo. <b>Réponds juste à la question en bas de l'écran</b> (clic ou touches <kbd>1</kbd> à <kbd>4</kbd>) pour la recharger. Batterie vide : la voiture roule très lentement, et de plus en plus lentement. Marque dans le but sous la colonne de lumière dorée.</span></p>
 </div>
 
 <div id="fin" class="panneau" hidden>
@@ -225,7 +224,6 @@ if (/[?&]joueur(=|&|$)/.test(location.search)) document.documentElement.classNam
   <div id="h-score"></div>
   <div id="h-viser" hidden></div>
   <div id="h-reperes"></div>
-  <canvas id="h-carte" width="260" height="190"></canvas>
   <div id="h-batt"><div class="titre"><span data-t="batterie">Batterie</span><b id="b-txt">20 s</b></div><div id="b-cadre"><div id="b-jauge"></div></div><div id="h-vit">0 km/h</div></div>
   <div id="h-q"><div id="q-corps"><div id="q-texte" lang="fr"></div><div id="q-trad"></div><div id="q-tab"></div>
     <div id="q-choix"><div class="rep" id="r0" style="--c:#1f5fa8"><b>1</b><span></span></div><div class="rep" id="r1" style="--c:#c25b00"><b>2</b><span></span></div><div class="rep" id="r2" style="--c:#2e7d32"><b>3</b><span></span></div><div class="rep" id="r3" style="--c:#d81b60"><b>4</b><span></span></div></div>
@@ -803,7 +801,8 @@ const PHYS = (function () {
   const VMAX = 20, VMAX_T = 28, VREC = 8;
   const SAUT = 8, BOUTOIR = 9;
   const BATTERIE = 20, REGL = { batterie: BATTERIE, conso: 1, consoTurbo: 2 };
-  const VIDE = 0.25;
+  const VIDE = 0.25, VIDE_FIN = 0.15, T_VIDE = 10;
+  const vide = c => VIDE - (VIDE - VIDE_FIN) * Math.min(1, (c.tV || 0) / T_VIDE);
   const RR = 6, RT = 8, PHI = 80 * Math.PI / 180;
   const LEVRE = { s: RT - RT * Math.cos(PHI), y: RR + RT * Math.sin(PHI) };
   const CARTES = [
@@ -1061,7 +1060,8 @@ const PHYS = (function () {
   }
   function pasVoiture(A, c, e, dt, regl) {
     regl = regl || REGL;
-    const plein = c.batt > 0;
+    const plein = c.batt > 0; c.tV = plein ? 0 : (c.tV || 0) + dt;
+    const reste = plein ? 1 : vide(c);
     if (c.fx === undefined) { c.fx = Math.cos(c.th); c.fy = 0; c.fz = Math.sin(c.th); c.nx = 0; c.ny = 1; c.nz = 0; }
     let N = [c.nx, c.ny, c.nz], F = [c.fx, c.fy, c.fz];
     if (c.vr && Math.abs(c.th - c.vr.th) > 1e-6) c.vr = null;
@@ -1069,7 +1069,7 @@ const PHYS = (function () {
     const turbo = !!e.turbo && plein;
     c.turbo = turbo; c.av = e.av; c.dir = e.dir;
     const C = A.carte || CARTES[0], grav = A.G || G;
-    const vmax = (plein ? VMAX : VMAX * VIDE) * (c.kv || 1);
+    const vmax = VMAX * reste * (c.kv || 1);
     if (plein && (e.av || turbo)) c.batt = Math.max(0, c.batt - dt * (turbo ? regl.consoTurbo : regl.conso));
     c.tS += dt; c.tB += dt; if (c.coup > 0) c.coup -= dt; if (c.choc > 0) c.choc -= dt;
     if (c.sol) {
@@ -1081,7 +1081,7 @@ const PHYS = (function () {
         else if (vf < vmax) vf = Math.min(vmax, vf + (plein ? C.accel : C.accel * 0.4) * prise * e.av * dt);
       } else if (e.av < 0) {
         if (vf > 0.5) vf -= 32 * dt * -e.av;
-        else if (vf > -(plein ? VREC : VREC * VIDE * 1.4)) vf = Math.max(-(plein ? VREC : VREC * VIDE * 1.4), vf - 11 * -e.av * dt);
+        else if (vf > -(plein ? VREC : VREC * reste * 1.4)) vf = Math.max(-(plein ? VREC : VREC * reste * 1.4), vf - 11 * -e.av * dt);
       } else {
         const fr = C.frein * dt; vf = Math.abs(vf) <= fr ? 0 : vf - Math.sign(vf) * fr;
       }
@@ -1352,7 +1352,7 @@ const PHYS = (function () {
     return -vn;
   }
   function copier(o) { return Object.assign({}, o); }
-  return { G, RB, RC, CL, CW, CH, CY, RP, VMAX, VMAX_T, VREC, VIDE, SAUT, REGL, BATTERIE, EQUIPES, CARTES, ECH, RR, RT, PHI, LEVRE, redressement, redresser, arene, bord, local, versMonde, embouchure, depart,
+  return { G, RB, RC, CL, CW, CH, CY, RP, VMAX, VMAX_T, VREC, VIDE, VIDE_FIN, T_VIDE, vide, SAUT, REGL, BATTERIE, EQUIPES, CARTES, ECH, RR, RT, PHI, LEVRE, redressement, redresser, arene, bord, local, versMonde, embouchure, depart,
     remise, murLocal, rayonRampe, surface, normale, tourner, avant, lacet, poserSurSol, voiture, placer, pasVoiture, ballon, pasBallon, chocBallon, chocVoitures, copier };
 })();
 if (typeof module !== 'undefined') module.exports = PHYS;
@@ -4824,11 +4824,11 @@ const TEXTES = (function () {
       '{WASD} o flechas: conducir · {Espace} saltar, dos veces: embestida · {Maj} turbo · {C} cámara',
       '{WASD} або стрілки: їхати · {Espace} стрибок, двічі: ривок · {Maj} турбо · {C} камера',
       '{WASD} یا کلیدهای جهت: رانندگی · {Espace} پریدن، دو بار: یورش · {Maj} توربو · {C} دوربین'],
-    regle_batterie: ['La batterie se vide en roulant, deux fois plus vite avec le turbo. **Réponds juste à la question en bas de l\'écran** (clic ou touches {1} à {4}) pour la recharger. Batterie vide : la voiture roule quatre fois moins vite. Marque dans le but sous la colonne de lumière dorée.',
-      'The battery runs down as you drive, twice as fast with the turbo. **Answer the question at the bottom of the screen correctly** (click or keys {1} to {4}) to recharge it. Empty battery: the car goes four times slower. Score in the goal under the column of golden light.',
-      'La batería se gasta al conducir, el doble de rápido con el turbo. **Responde bien a la pregunta de abajo** (clic o teclas {1} a {4}) para recargarla. Batería vacía: el coche va cuatro veces más lento. Marca en la portería que está bajo la columna de luz dorada.',
-      'Батарея розряджається під час їзди, а з турбо — удвічі швидше. **Правильно відповідай на запитання внизу екрана** (мишею або клавішами від {1} до {4}), щоб її зарядити. Порожня батарея: машина їде вчетверо повільніше. Забивай у ворота під стовпом золотого світла.',
-      'باتری هنگام رانندگی خالی می‌شود، با توربو دو برابر سریع‌تر. **به سؤال پایین صفحه درست جواب بده** (کلیک یا کلیدهای {1} تا {4}) تا شارژ شود. باتری خالی: ماشین چهار برابر کُندتر می‌رود. در دروازه‌ای گل بزن که زیر ستون نور طلایی است.'],
+    regle_batterie: ['La batterie se vide en roulant, deux fois plus vite avec le turbo. **Réponds juste à la question en bas de l\'écran** (clic ou touches {1} à {4}) pour la recharger. Batterie vide : la voiture roule très lentement, et de plus en plus lentement. Marque dans le but sous la colonne de lumière dorée.',
+      'The battery runs down as you drive, twice as fast with the turbo. **Answer the question at the bottom of the screen correctly** (click or keys {1} to {4}) to recharge it. Empty battery: the car goes very slowly, and slower and slower. Score in the goal under the column of golden light.',
+      'La batería se gasta al conducir, el doble de rápido con el turbo. **Responde bien a la pregunta de abajo** (clic o teclas {1} a {4}) para recargarla. Batería vacía: el coche va muy lento, y cada vez más lento. Marca en la portería que está bajo la columna de luz dorada.',
+      'Батарея розряджається під час їзди, а з турбо — удвічі швидше. **Правильно відповідай на запитання внизу екрана** (мишею або клавішами від {1} до {4}), щоб її зарядити. Порожня батарея: машина їде дуже повільно, і дедалі повільніше. Забивай у ворота під стовпом золотого світла.',
+      'باتری هنگام رانندگی خالی می‌شود، با توربو دو برابر سریع‌تر. **به سؤال پایین صفحه درست جواب بده** (کلیک یا کلیدهای {1} تا {4}) تا شارژ شود. باتری خالی: ماشین خیلی کُند می‌رود و کم‌کم کُندتر هم می‌شود. در دروازه‌ای گل بزن که زیر ستون نور طلایی است.'],
     vote_impose: ['L\'enseignant a choisi la map : {0}.', 'The map has been chosen for you: {0}.', 'El mapa ya está elegido: {0}.', 'Мапу вже обрано: {0}.', 'نقشه از قبل انتخاب شده است: {0}.'],
     vote_suite: ['Vote pour la map de la prochaine partie (la plus votée gagne)\u00a0:', 'Vote for the map of the next game (the one with the most votes wins):', 'Vota por el mapa del próximo partido (gana el más votado):', 'Голосуй за мапу наступної гри (перемагає мапа з найбільшою кількістю голосів):', 'به نقشهٔ بازی بعدی رأی بده (نقشه‌ای که بیشترین رأی را دارد انتخاب می‌شود):'],
     vote_partie: ['Vote pour la map de la partie (la plus votée gagne)\u00a0:', 'Vote for the map of this game (the one with the most votes wins):', 'Vota por el mapa del partido (gana el más votado):', 'Голосуй за мапу гри (перемагає мапа з найбільшою кількістю голосів):', 'به نقشهٔ بازی رأی بده (نقشه‌ای که بیشترین رأی را دارد انتخاب می‌شود):'],
@@ -4838,7 +4838,7 @@ const TEXTES = (function () {
     batterie: ['Batterie', 'Battery', 'Batería', 'Батарея', 'باتری'],
     vide: ['vide', 'empty', 'vacía', 'порожня', 'خالی'],
     secondes: ['{0} s', '{0} s', '{0} s', '{0} с', '{0} ثانیه'],
-    vitesse4: ['Vitesse ÷ 4', 'Speed ÷ 4', 'Velocidad ÷ 4', 'Швидкість ÷ 4', 'سرعت ÷ 4'],
+    moins_vite: ['Vitesse −{0}\u00a0%', 'Speed −{0}%', 'Velocidad −{0}\u00a0%', 'Швидкість −{0}\u00a0%', '{0}٪ کُندتر'],
     cam_ballon: ['Caméra : vers le ballon', 'Camera: towards the ball', 'Cámara: hacia el balón', 'Камера: на м’яч', 'دوربین: رو به توپ'],
     cam_voiture: ['Caméra : derrière la voiture', 'Camera: behind the car', 'Cámara: detrás del coche', 'Камера: позаду машини', 'دوربین: پشت ماشین'],
     a_conduire: ['{WASD} ou flèches : conduire', '{WASD} or arrow keys: drive', '{WASD} o flechas: conducir', '{WASD} або стрілки: їхати', '{WASD} یا کلیدهای جهت: رانندگی'],
@@ -11171,8 +11171,11 @@ const MAINS = (function () {
   const fleche = (x, y, a) => `<g transform="translate(${n1(x)} ${n1(y)}) rotate(${a})"><path class="mn-fl" d="M-14 -15L6 0L-14 15" fill="none" stroke="#ffd84a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g>`;
   const CSS = `
 #mains{--mn-l:clamp(232px,min(22.5vw,48vh),390px);--mn-pull:#ffc21f;position:fixed;left:14px;bottom:14px;z-index:5;width:var(--mn-l);font-size:max(12.5px,calc(var(--mn-l) / 22));color:#f4f6f8;background:rgba(20,28,40,.84);border:2px solid #4a5d78;border-radius:1em;padding:.55em .65em .6em;box-shadow:0 8px 26px rgba(0,0,0,.45);pointer-events:none;-webkit-user-select:none;user-select:none;animation:mn-entre .35s cubic-bezier(.2,1.1,.4,1)}
-#mains.voiture{--mn-pull:#8a6bff;top:12px;bottom:auto;background:rgba(24,19,46,.84);border-color:#5a5490}
+#mains.voiture{--mn-pull:#8a6bff;background:rgba(24,19,46,.84);border-color:#5a5490}
 #mains.droite{left:auto;right:14px;top:auto;bottom:64px}
+#mains.coin{--mn-l:clamp(150px,min(12vw,27vh),230px);left:auto;right:.8rem;top:3.2rem;bottom:auto;font-size:max(9.5px,calc(var(--mn-l) / 19));border-width:1px;border-radius:.8em;padding:.4em .5em .45em;box-shadow:none;animation-name:mn-entre-d}
+#mains.coin .mn-consigne{min-height:4.6em;margin-bottom:.35em;padding:.2em .4em .25em;line-height:1.25}#mains.coin .mn-consigne b{font-size:1.12em}
+@keyframes mn-entre-d{from{opacity:0;transform:translateX(24px)}}
 @keyframes mn-entre{from{opacity:0;transform:translateX(-24px)}}
 #mains h3{margin:0 0 .35em;text-align:center;font-size:1.06em;line-height:1.2;color:#ffd84a;font-weight:bold;text-transform:none;letter-spacing:0}
 #mains .mn-consigne{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:5.3em;margin:0 0 .5em;padding:.3em .5em .4em;border-radius:.6em;background:#f8f7ef;color:#17202b;line-height:1.35;text-align:center}
@@ -11230,7 +11233,7 @@ const MAINS = (function () {
     main2 = racine.querySelector('.mn-suit');
     tous('.mn-gauche [data-doigt="majeur"]', e => { e._S = [n1(0.2), n1(1)]; });
   }
-  function cote(c) { if (racine) racine.classList.toggle('droite', c === 'droite'); }
+  function cote(c) { if (racine) for (const k of ['droite', 'coin']) racine.classList.toggle(k, c === k); }
   function ecrireLettres() { tous('[data-lettre]', t => { t.textContent = nomTouche(t.dataset.lettre); }); tous('kbd[data-nom]', k => { k.textContent = nomTouche(k.dataset.nom); }); }
   function maj() {
     etape = PAS.find(p => !faits[p]) || '';
@@ -11489,10 +11492,10 @@ const JEU = (function () {
   }
   const AVEC_MAINS = params.get('mains') ? params.get('mains') !== 'non' : params.get('fond') !== 'memoire';
   function tutoMains() {
-    MAINS.ouvrir({ jeu: 'voiture', langue: TEXTES.langue, cote: phase === 'jeu' ? 'gauche' : 'droite', lettres: () => LETTRES, touche: e => { if (LETTRES[e.code] && /^[a-z]$/i.test(e.key)) { LETTRES[e.code] = e.key.toUpperCase(); ecrireLettres(); } }, fini: () => { if (phase !== 'accueil') $('vue').focus(); if (phase === 'jeu') aideTouches(); } });
+    MAINS.ouvrir({ jeu: 'voiture', langue: TEXTES.langue, cote: phase === 'jeu' ? 'coin' : 'droite', lettres: () => LETTRES, touche: e => { if (LETTRES[e.code] && /^[a-z]$/i.test(e.key)) { LETTRES[e.code] = e.key.toUpperCase(); ecrireLettres(); } }, fini: () => { if (phase !== 'accueil') $('vue').focus(); if (phase === 'jeu') aideTouches(); } });
   }
   function tutoAuDepart() {
-    if (AVEC_MAINS && !demo && MAINS.ouvert) MAINS.cote('gauche');
+    if (AVEC_MAINS && !demo && MAINS.ouvert) MAINS.cote('coin');
     else if (AVEC_MAINS && !demo && !MAINS.dejaVu(profil.p, 'voiture')) tutoMains();
     if (MAINS.ouvert) $('h-touches').hidden = true; else aideTouches();
   }
@@ -11954,11 +11957,12 @@ const JEU = (function () {
   function sortesPossibles() {
     if (!CLASSES) return SORTES.filter(s => s.id !== derniereSorte && !(famillesRecentes.length >= 2 && famillesRecentes[0] === s.famille && famillesRecentes[1] === s.famille)).map(s => [s, s.poids]);
     const K = QUESTIONS.CLASSES.find(k => k.id === profil.classe) || QUESTIONS.CLASSES[0], l = [];
-    for (const [f, part] of K.part) {
-      const fam = SORTES.filter(s => s.famille === f); let tot = 0; for (const s of fam) tot += s.poids;
-      if (part < 0.5 && famillesRecentes[0] === f) continue;
-      for (const s of fam) if (s.id !== derniereSorte) l.push([s, part * s.poids / tot]);
-    }
+    const petites = K.part.map(([f, p]) => p >= 0.5 ? null : famillesRecentes[0] === f ? 0 : p / (1 - p)), grande = 1 - petites.reduce((a, p) => a + (p || 0), 0);
+    K.part.forEach(([f], i) => {
+      const part = petites[i] === null ? grande : petites[i]; if (!part) return;
+      const fam = SORTES.filter(s => s.famille === f && s.id !== derniereSorte); let tot = 0; for (const s of fam) tot += s.poids;
+      for (const s of fam) l.push([s, part * s.poids / tot]);
+    });
     return l;
   }
   let paquet = [];
@@ -12299,15 +12303,13 @@ const JEU = (function () {
     jauge.classList.toggle('coule', !!moi.turbo && moi.batt > 0);
     $('h-batt').classList.toggle('vide', moi.batt <= 0);
     ecrire($('b-txt'), moi.batt <= 0 ? T('vide') : T('secondes', Math.ceil(moi.batt)));
-    ecrire($('h-vit'), (moi.batt <= 0 ? T('vitesse4') + ' · ' : '') + TEXTES.kmh(Math.round((moi.sol ? Math.hypot(moi.vx, moi.vy, moi.vz) : Math.hypot(moi.vx, moi.vz)) * 3.6)));
+    ecrire($('h-vit'), (moi.batt <= 0 ? T('moins_vite', Math.round(100 * (1 - P.vide(moi)))) + ' · ' : '') + TEXTES.kmh(Math.round((moi.sol ? Math.hypot(moi.vx, moi.vy, moi.vz) : Math.hypot(moi.vx, moi.vz)) * 3.6)));
     viser();
   }
-  let nImage = 0;
   function hudImage() {
     if (!S.jeu || !A || $('hud').hidden) return;
     if (moi) fleche(); else $('h-fleche').hidden = true;
     reperes();
-    if (++nImage % 2) carte();
   }
   const cibles = () => moi && A ? A.buts.map((b, i) => b.equipe !== monEq ? i : -1).filter(i => i >= 0) : [];
   function viser() {
@@ -12326,7 +12328,7 @@ const JEU = (function () {
   const DERRIERE = 2.4, cadre = { haut: 100, bas: 500 };
   function mesurerCadre() {
     const H = innerHeight, hb = id => { const e = $(id); return e && e.offsetHeight ? e.offsetTop + e.offsetHeight : 0; }, qh = $('h-q');
-    cadre.haut = Math.max(hb('h-viser'), hb('h-touches'), H * 0.12) + 34; cadre.bas = (qh.offsetHeight ? qh.offsetTop : H) - 34;
+    cadre.haut = Math.max(hb('h-viser'), H * 0.12) + 34; cadre.bas = (qh.offsetHeight ? qh.offsetTop : H) - 34;
     if (moi && q && q.fig) dessinerFigure();
   }
   const poserA = (el, x, y, suite) => { const s = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) ' + suite; if (el._p !== s) { el._p = s; el.style.transform = s; } };
@@ -12355,24 +12357,6 @@ const JEU = (function () {
         poserA(el, o.x, o.y, 'translate(-50%,-50%)'); el.lastChild.style.transform = 'rotate(' + (o.a - Math.PI / 2).toFixed(3) + 'rad)';
       }
     }
-  }
-  const fondCarte = { A: null, cv: null };
-  function carte() {
-    const cv = $('h-carte'), ctx = cv.getContext('2d'), W = cv.width, H = cv.height, R = A.rayon * 1.08, k = Math.min(W, H) / (2 * R);
-    const X = x => W / 2 + x * k, Z = z => H / 2 + z * k;
-    if (fondCarte.A !== A) {
-      fondCarte.A = A; const f = fondCarte.cv = fondCarte.cv || document.createElement('canvas'); f.width = W; f.height = H; const g = f.getContext('2d');
-      g.fillStyle = 'rgba(20,60,30,.75)'; g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 2;
-      g.beginPath(); A.pts.forEach((p, i) => i ? g.lineTo(X(p[0]), Z(p[1])) : g.moveTo(X(p[0]), Z(p[1]))); g.closePath(); g.fill(); g.stroke();
-      g.fillStyle = 'rgba(150,90,60,.95)'; for (const q of A.piliers || []) { g.beginPath(); g.arc(X(q.x), Z(q.z), Math.max(2.5, q.r * k), 0, 7); g.fill(); }
-      for (const b of A.buts) { g.strokeStyle = P.EQUIPES[b.equipe].couleur; g.lineWidth = 5; g.beginPath(); g.moveTo(X(b.x - b.ux * b.GW), Z(b.z - b.uz * b.GW)); g.lineTo(X(b.x + b.ux * b.GW), Z(b.z + b.uz * b.GW)); g.stroke(); }
-    }
-    ctx.clearRect(0, 0, W, H); ctx.drawImage(fondCarte.cv, 0, 0);
-    const point = (c, r, coul, bordure) => { ctx.fillStyle = coul; ctx.beginPath(); ctx.arc(X(c.x), Z(c.z), r, 0, 7); ctx.fill(); if (bordure) { ctx.strokeStyle = bordure; ctx.lineWidth = 2; ctx.stroke(); } };
-    for (const r of Object.values(robots)) point(r.c, 3.5, P.EQUIPES[r.c.eq].couleur);
-    for (const d of Object.values(distants)) if (d.r) point(d.c, 3.5, P.EQUIPES[d.c.eq] ? P.EQUIPES[d.c.eq].couleur : '#ccc');
-    if (moi) { point(moi, 5, P.EQUIPES[moi.eq].couleur, '#ffffff'); }
-    point(ballon, 4.5, '#ffffff', '#17202b');
   }
   function fleche() {
     const p = RENDU.projeter(ballon.x, ballon.y, ballon.z), el = $('h-fleche'), W = innerWidth, H = innerHeight;

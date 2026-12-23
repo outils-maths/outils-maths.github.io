@@ -178,7 +178,7 @@ body.demo #coin{display:none}
   <div class="pied"><button class="gros" id="seul" data-t="seul" hidden>Jouer maintenant</button><button class="calme" id="changer" data-t="changer">Changer de prénom ou d'apparence</button><button class="calme" id="mains-revoir">Où mettre mes mains ?</button></div>
   <h3 data-t="comment">Comment on joue</h3>
   <p style="margin:.2rem 0;line-height:1.5"><span data-r="regle_touches"><kbd data-code="KeyW">W</kbd> <kbd data-code="KeyA">A</kbd> <kbd data-code="KeyS">S</kbd> <kbd data-code="KeyD">D</kbd> ou flèches : conduire · <kbd>Espace</kbd> sauter, deux fois : coup de boutoir · <kbd>Maj</kbd> turbo · <kbd>C</kbd> caméra</span><br>
-  <span data-r="regle_batterie">La batterie se vide en roulant, deux fois plus vite avec le turbo. <b>Réponds juste à la question en bas de l'écran</b> (clic ou touches <kbd>1</kbd> à <kbd>4</kbd>) pour la recharger. Batterie vide : la voiture roule quatre fois moins vite. Marque dans le but sous la colonne de lumière dorée.</span></p>
+  <span data-r="regle_batterie">La batterie se vide en roulant, deux fois plus vite avec le turbo. <b>Réponds juste à la question en bas de l'écran</b> (clic ou touches <kbd>1</kbd> à <kbd>4</kbd>) pour la recharger. Batterie vide : la voiture roule très lentement, et de plus en plus lentement. Marque dans le but sous la colonne de lumière dorée.</span></p>
 </div>
 
 <div id="fin" class="panneau" hidden>
@@ -737,7 +737,8 @@ const PHYS = (function () {
   const VMAX = 20, VMAX_T = 28, VREC = 8;
   const SAUT = 8, BOUTOIR = 9;
   const BATTERIE = 20, REGL = { batterie: BATTERIE, conso: 1, consoTurbo: 2 };
-  const VIDE = 0.25;
+  const VIDE = 0.25, VIDE_FIN = 0.15, T_VIDE = 10;
+  const vide = c => VIDE - (VIDE - VIDE_FIN) * Math.min(1, (c.tV || 0) / T_VIDE);
   const RR = 6, RT = 8, PHI = 80 * Math.PI / 180;
   const LEVRE = { s: RT - RT * Math.cos(PHI), y: RR + RT * Math.sin(PHI) };
   const CARTES = [
@@ -995,7 +996,8 @@ const PHYS = (function () {
   }
   function pasVoiture(A, c, e, dt, regl) {
     regl = regl || REGL;
-    const plein = c.batt > 0;
+    const plein = c.batt > 0; c.tV = plein ? 0 : (c.tV || 0) + dt;
+    const reste = plein ? 1 : vide(c);
     if (c.fx === undefined) { c.fx = Math.cos(c.th); c.fy = 0; c.fz = Math.sin(c.th); c.nx = 0; c.ny = 1; c.nz = 0; }
     let N = [c.nx, c.ny, c.nz], F = [c.fx, c.fy, c.fz];
     if (c.vr && Math.abs(c.th - c.vr.th) > 1e-6) c.vr = null;
@@ -1003,7 +1005,7 @@ const PHYS = (function () {
     const turbo = !!e.turbo && plein;
     c.turbo = turbo; c.av = e.av; c.dir = e.dir;
     const C = A.carte || CARTES[0], grav = A.G || G;
-    const vmax = (plein ? VMAX : VMAX * VIDE) * (c.kv || 1);
+    const vmax = VMAX * reste * (c.kv || 1);
     if (plein && (e.av || turbo)) c.batt = Math.max(0, c.batt - dt * (turbo ? regl.consoTurbo : regl.conso));
     c.tS += dt; c.tB += dt; if (c.coup > 0) c.coup -= dt; if (c.choc > 0) c.choc -= dt;
     if (c.sol) {
@@ -1015,7 +1017,7 @@ const PHYS = (function () {
         else if (vf < vmax) vf = Math.min(vmax, vf + (plein ? C.accel : C.accel * 0.4) * prise * e.av * dt);
       } else if (e.av < 0) {
         if (vf > 0.5) vf -= 32 * dt * -e.av;
-        else if (vf > -(plein ? VREC : VREC * VIDE * 1.4)) vf = Math.max(-(plein ? VREC : VREC * VIDE * 1.4), vf - 11 * -e.av * dt);
+        else if (vf > -(plein ? VREC : VREC * reste * 1.4)) vf = Math.max(-(plein ? VREC : VREC * reste * 1.4), vf - 11 * -e.av * dt);
       } else {
         const fr = C.frein * dt; vf = Math.abs(vf) <= fr ? 0 : vf - Math.sign(vf) * fr;
       }
@@ -1286,7 +1288,7 @@ const PHYS = (function () {
     return -vn;
   }
   function copier(o) { return Object.assign({}, o); }
-  return { G, RB, RC, CL, CW, CH, CY, RP, VMAX, VMAX_T, VREC, VIDE, SAUT, REGL, BATTERIE, EQUIPES, CARTES, ECH, RR, RT, PHI, LEVRE, redressement, redresser, arene, bord, local, versMonde, embouchure, depart,
+  return { G, RB, RC, CL, CW, CH, CY, RP, VMAX, VMAX_T, VREC, VIDE, VIDE_FIN, T_VIDE, vide, SAUT, REGL, BATTERIE, EQUIPES, CARTES, ECH, RR, RT, PHI, LEVRE, redressement, redresser, arene, bord, local, versMonde, embouchure, depart,
     remise, murLocal, rayonRampe, surface, normale, tourner, avant, lacet, poserSurSol, voiture, placer, pasVoiture, ballon, pasBallon, chocBallon, chocVoitures, copier };
 })();
 if (typeof module !== 'undefined') module.exports = PHYS;
@@ -4758,11 +4760,11 @@ const TEXTES = (function () {
       '{WASD} o flechas: conducir · {Espace} saltar, dos veces: embestida · {Maj} turbo · {C} cámara',
       '{WASD} або стрілки: їхати · {Espace} стрибок, двічі: ривок · {Maj} турбо · {C} камера',
       '{WASD} یا کلیدهای جهت: رانندگی · {Espace} پریدن، دو بار: یورش · {Maj} توربو · {C} دوربین'],
-    regle_batterie: ['La batterie se vide en roulant, deux fois plus vite avec le turbo. **Réponds juste à la question en bas de l\'écran** (clic ou touches {1} à {4}) pour la recharger. Batterie vide : la voiture roule quatre fois moins vite. Marque dans le but sous la colonne de lumière dorée.',
-      'The battery runs down as you drive, twice as fast with the turbo. **Answer the question at the bottom of the screen correctly** (click or keys {1} to {4}) to recharge it. Empty battery: the car goes four times slower. Score in the goal under the column of golden light.',
-      'La batería se gasta al conducir, el doble de rápido con el turbo. **Responde bien a la pregunta de abajo** (clic o teclas {1} a {4}) para recargarla. Batería vacía: el coche va cuatro veces más lento. Marca en la portería que está bajo la columna de luz dorada.',
-      'Батарея розряджається під час їзди, а з турбо — удвічі швидше. **Правильно відповідай на запитання внизу екрана** (мишею або клавішами від {1} до {4}), щоб її зарядити. Порожня батарея: машина їде вчетверо повільніше. Забивай у ворота під стовпом золотого світла.',
-      'باتری هنگام رانندگی خالی می‌شود، با توربو دو برابر سریع‌تر. **به سؤال پایین صفحه درست جواب بده** (کلیک یا کلیدهای {1} تا {4}) تا شارژ شود. باتری خالی: ماشین چهار برابر کُندتر می‌رود. در دروازه‌ای گل بزن که زیر ستون نور طلایی است.'],
+    regle_batterie: ['La batterie se vide en roulant, deux fois plus vite avec le turbo. **Réponds juste à la question en bas de l\'écran** (clic ou touches {1} à {4}) pour la recharger. Batterie vide : la voiture roule très lentement, et de plus en plus lentement. Marque dans le but sous la colonne de lumière dorée.',
+      'The battery runs down as you drive, twice as fast with the turbo. **Answer the question at the bottom of the screen correctly** (click or keys {1} to {4}) to recharge it. Empty battery: the car goes very slowly, and slower and slower. Score in the goal under the column of golden light.',
+      'La batería se gasta al conducir, el doble de rápido con el turbo. **Responde bien a la pregunta de abajo** (clic o teclas {1} a {4}) para recargarla. Batería vacía: el coche va muy lento, y cada vez más lento. Marca en la portería que está bajo la columna de luz dorada.',
+      'Батарея розряджається під час їзди, а з турбо — удвічі швидше. **Правильно відповідай на запитання внизу екрана** (мишею або клавішами від {1} до {4}), щоб її зарядити. Порожня батарея: машина їде дуже повільно, і дедалі повільніше. Забивай у ворота під стовпом золотого світла.',
+      'باتری هنگام رانندگی خالی می‌شود، با توربو دو برابر سریع‌تر. **به سؤال پایین صفحه درست جواب بده** (کلیک یا کلیدهای {1} تا {4}) تا شارژ شود. باتری خالی: ماشین خیلی کُند می‌رود و کم‌کم کُندتر هم می‌شود. در دروازه‌ای گل بزن که زیر ستون نور طلایی است.'],
     vote_impose: ['L\'enseignant a choisi la map : {0}.', 'The map has been chosen for you: {0}.', 'El mapa ya está elegido: {0}.', 'Мапу вже обрано: {0}.', 'نقشه از قبل انتخاب شده است: {0}.'],
     vote_suite: ['Vote pour la map de la prochaine partie (la plus votée gagne)\u00a0:', 'Vote for the map of the next game (the one with the most votes wins):', 'Vota por el mapa del próximo partido (gana el más votado):', 'Голосуй за мапу наступної гри (перемагає мапа з найбільшою кількістю голосів):', 'به نقشهٔ بازی بعدی رأی بده (نقشه‌ای که بیشترین رأی را دارد انتخاب می‌شود):'],
     vote_partie: ['Vote pour la map de la partie (la plus votée gagne)\u00a0:', 'Vote for the map of this game (the one with the most votes wins):', 'Vota por el mapa del partido (gana el más votado):', 'Голосуй за мапу гри (перемагає мапа з найбільшою кількістю голосів):', 'به نقشهٔ بازی رأی بده (نقشه‌ای که بیشترین رأی را دارد انتخاب می‌شود):'],
@@ -4772,7 +4774,7 @@ const TEXTES = (function () {
     batterie: ['Batterie', 'Battery', 'Batería', 'Батарея', 'باتری'],
     vide: ['vide', 'empty', 'vacía', 'порожня', 'خالی'],
     secondes: ['{0} s', '{0} s', '{0} s', '{0} с', '{0} ثانیه'],
-    vitesse4: ['Vitesse ÷ 4', 'Speed ÷ 4', 'Velocidad ÷ 4', 'Швидкість ÷ 4', 'سرعت ÷ 4'],
+    moins_vite: ['Vitesse −{0}\u00a0%', 'Speed −{0}%', 'Velocidad −{0}\u00a0%', 'Швидкість −{0}\u00a0%', '{0}٪ کُندتر'],
     cam_ballon: ['Caméra : vers le ballon', 'Camera: towards the ball', 'Cámara: hacia el balón', 'Камера: на м’яч', 'دوربین: رو به توپ'],
     cam_voiture: ['Caméra : derrière la voiture', 'Camera: behind the car', 'Cámara: detrás del coche', 'Камера: позаду машини', 'دوربین: پشت ماشین'],
     a_conduire: ['{WASD} ou flèches : conduire', '{WASD} or arrow keys: drive', '{WASD} o flechas: conducir', '{WASD} або стрілки: їхати', '{WASD} یا کلیدهای جهت: رانندگی'],
@@ -6397,7 +6399,7 @@ const JEU = (function () {
     jauge.classList.toggle('coule', !!moi.turbo && moi.batt > 0);
     $('h-batt').classList.toggle('vide', moi.batt <= 0);
     ecrire($('b-txt'), moi.batt <= 0 ? T('vide') : T('secondes', Math.ceil(moi.batt)));
-    ecrire($('h-vit'), (moi.batt <= 0 ? T('vitesse4') + ' · ' : '') + TEXTES.kmh(Math.round((moi.sol ? Math.hypot(moi.vx, moi.vy, moi.vz) : Math.hypot(moi.vx, moi.vz)) * 3.6)));
+    ecrire($('h-vit'), (moi.batt <= 0 ? T('moins_vite', Math.round(100 * (1 - P.vide(moi)))) + ' · ' : '') + TEXTES.kmh(Math.round((moi.sol ? Math.hypot(moi.vx, moi.vy, moi.vz) : Math.hypot(moi.vx, moi.vz)) * 3.6)));
     viser();
   }
   function hudImage() {
