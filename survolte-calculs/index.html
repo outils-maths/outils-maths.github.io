@@ -4926,59 +4926,64 @@ const QUESTIONS = (function () {
   const E_DEUX = ['Les multiplications d’abord : {e1} et {e2}. Puis {e3}.', 'Multiplications first: {e1} and {e2}. Then {e3}.', 'Primero las multiplicaciones: {e1} y {e2}. Después {e3}.', 'Спочатку множення: {e1} і {e2}. Потім {e3}.', 'اول ضرب‌ها: {e1} و {e2}. بعد {e3}.'];
   const calc = (x, bon, faux, r, e) => Q(I(T_CALCULE, x), choix(bon, faux, nb, r, k => bon + (k + 1) * (k % 2 ? -1 : 1) * (bon > 30 ? 2 : 1)), e);
   sorte('prio-mult', 'Priorités : une multiplication et une addition', 'prio', 3, (r, rc) => {
-    const f = ent(rc, 0, 3), b = ent(r, 2, 9), c = ent(r, 2, 9), bc = b * c, a = f % 2 ? ent(r, 2, Math.min(15, bc - 1)) : ent(r, 2, 15);
+    const f = ent(rc, 0, 3), b = ent(r, 2, 9), c = ent(r, 2, 9), bc = b * c, a = ent(r, 2, f === 3 ? Math.min(10, bc - 1) : 10);
+    if (bc > 30) return null;
     if (f === 0) return calc(`${a} + ${b} ∙ ${c}`, a + bc, [(a + b) * c, a + b + c, a * b + c, bc], r, M(E_MULT, { e1: `${b} ∙ ${c} = ${bc}`, e2: `${a} + ${bc} = ${a + bc}` }));
     if (f === 1) { const A = bc + a; return calc(`${A} − ${b} ∙ ${c}`, a, [(A - b) * c, A - b - c, A - bc + c, bc], r, M(E_MULT, { e1: `${b} ∙ ${c} = ${bc}`, e2: `${A} − ${bc} = ${a}` })); }
     if (f === 2) return calc(`${b} ∙ ${c} + ${a}`, bc + a, [b * (c + a), b + c + a, bc * a, bc], r, M(E_MULT, { e1: `${b} ∙ ${c} = ${bc}`, e2: `${bc} + ${a} = ${bc + a}` }));
     return calc(`${b} ∙ ${c} − ${a}`, bc - a, [bc + a, b + c - a, c > a ? b * (c - a) : bc - a + b, bc], r, M(E_MULT, { e1: `${b} ∙ ${c} = ${bc}`, e2: `${bc} − ${a} = ${bc - a}` }));
   });
   sorte('prio-div', 'Priorités : une division et une addition', 'prio', 2, (r, rc) => {
-    const f = ent(rc, 0, 2), c = ent(r, 2, 9), q = ent(r, 2, 9), b = c * q, a = ent(r, 2, 15);
+    const f = ent(rc, 0, 2), c = ent(r, 2, 9), q = ent(r, 2, 9), b = c * q, a = ent(r, 2, 10);
+    if (b > 40) return null;
     if (f === 0) return calc(`${a} + ${b} : ${c}`, a + q, [entier((a + b) / c) ? (a + b) / c : a + b - c, a + b + c, a + q + c, q], r, M(E_DIV, { e1: `${b} : ${c} = ${q}`, e2: `${a} + ${q} = ${a + q}` }));
     if (f === 1) { const A = q + a; return calc(`${A} − ${b} : ${c}`, a, [A - q + c, A + q, q, a + c, a + 1], r, M(E_DIV, { e1: `${b} : ${c} = ${q}`, e2: `${A} − ${q} = ${a}` })); }
     return calc(`${b} : ${c} + ${a}`, q + a, [entier(b / (c + a)) ? b / (c + a) : q + a + c, b + c + a, q * a, q], r, M(E_DIV, { e1: `${b} : ${c} = ${q}`, e2: `${q} + ${a} = ${q + a}` }));
   });
   sorte('prio-par', 'Priorités : des parenthèses', 'prio', 3, (r, rc) => {
-    const f = ent(rc, 0, 3), a = ent(r, 2, 9), b = ent(r, 2, 9), c = ent(r, 2, 6);
+    const f = ent(rc, 0, 3), a = ent(r, 2, 8), b = ent(r, 2, 8), c = ent(r, 2, 5);
+    if (f < 2 ? a + b > 10 : f === 2 ? b + c > 10 : c * a > 30) return null;
     if (f === 0) return calc(`(${a} + ${b}) ∙ ${c}`, (a + b) * c, [a + b * c, a + b + c, a * c + b, (a + b) * (c + 1)], r, M(E_PAR, { e1: `${a} + ${b} = ${a + b}`, e2: `${a + b} ∙ ${c} = ${(a + b) * c}` }));
     if (f === 1) { const A = a + b; return calc(`${c} ∙ (${A} − ${b})`, c * a, [c * A - b, c * A + b, c + a, c * (a + 1)], r, M(E_PAR, { e1: `${A} − ${b} = ${a}`, e2: `${c} ∙ ${a} = ${c * a}` })); }
-    if (f === 2) { const A = 10 + a + b + c; return calc(`${A} − (${b} + ${c})`, A - b - c, [A - b + c, A + b + c, A - b, A - c], r, M(E_PAR, { e1: `${b} + ${c} = ${b + c}`, e2: `${A} − ${b + c} = ${A - b - c}` })); }
+    if (f === 2) { const A = a + b + c; return calc(`${A} − (${b} + ${c})`, A - b - c, [A - b + c, A + b + c, A - b, A - c], r, M(E_PAR, { e1: `${b} + ${c} = ${b + c}`, e2: `${A} − ${b + c} = ${A - b - c}` })); }
     const s = c * a, x = ent(r, 1, s - 1), y = s - x;
+    if (s > 20 && (x % 10) + (y % 10) > 9) return null;
     return calc(`(${x} + ${y}) : ${c}`, a, [entier(y / c) ? x + y / c : a + c, s, a + 1, a - 1, a + 2], r, M(E_PAR, { e1: `${x} + ${y} = ${s}`, e2: `${s} : ${c} = ${a}` }));
   });
   sorte('prio-gauche', 'Priorités : de gauche à droite', 'prio', 2, (r, rc) => {
     const f = ent(rc, 0, 2);
-    if (f === 0) { const b = ent(r, 2, 9), c = ent(r, 2, 9), a = b + c + ent(r, 2, 12); return calc(`${a} − ${b} + ${c}`, a - b + c, [a - b - c, a + b + c, a - b, a + b - c], r, M(E_GAUCHE, { e1: `${a} − ${b} = ${a - b}`, e2: `${a - b} + ${c} = ${a - b + c}` })); }
-    if (f === 1) { const b = ent(r, 2, 6), c = ent(r, 2, 5), a = b + c + ent(r, 3, 15); return calc(`${a} − ${b} − ${c}`, a - b - c, [a - b + c, a - b, a - c, a + b - c], r, M(E_GAUCHE, { e1: `${a} − ${b} = ${a - b}`, e2: `${a - b} − ${c} = ${a - b - c}` })); }
+    if (f === 0) { const b = ent(r, 2, 7), c = ent(r, 2, 7), a = b + c + ent(r, 2, 10); if (a > 20) return null; return calc(`${a} − ${b} + ${c}`, a - b + c, [a - b - c, a + b + c, a - b, a + b - c], r, M(E_GAUCHE, { e1: `${a} − ${b} = ${a - b}`, e2: `${a - b} + ${c} = ${a - b + c}` })); }
+    if (f === 1) { const b = ent(r, 2, 6), c = ent(r, 2, 5), a = b + c + ent(r, 3, 12); if (a > 20) return null; return calc(`${a} − ${b} − ${c}`, a - b - c, [a - b + c, a - b, a - c, a + b - c], r, M(E_GAUCHE, { e1: `${a} − ${b} = ${a - b}`, e2: `${a - b} − ${c} = ${a - b - c}` })); }
     const b = ent(r, 2, 5), c = ent(r, 2, 5), q = c * ent(r, 1, 4), a = b * q;
+    if (a > 40 || q > 10) return null;
     return calc(`${a} : ${b} ∙ ${c}`, q * c, [a / (b * c), q + c, q, a * c], r, M(E_GAUCHE, { e1: `${a} : ${b} = ${q}`, e2: `${q} ∙ ${c} = ${q * c}` }));
   });
   sorte('prio-puis', 'Priorités : une puissance', 'prio', 1.5, (r, rc) => {
-    const f = ent(rc, 0, 2), b = ent(r, 2, 6), v = b * b;
-    if (f === 0) { const a = ent(r, 2, 12); return calc(`${a} + ${P(b, 2)}`, a + v, [(a + b) * (a + b), a + 2 * b, a + b, v], r, M(E_PUIS, { e1: `${P(b, 2)} = ${v}`, e2: `${a} + ${v} = ${a + v}` })); }
-    if (f === 1) { const c = ent(r, 2, 5); return calc(`${c} ∙ ${P(b, 2)}`, c * v, [c * b * c * b, c * b * 2, c + v, c * b], r, M(E_PUIS, { e1: `${P(b, 2)} = ${v}`, e2: `${c} ∙ ${v} = ${c * v}` })); }
-    const a = ent(r, 1, v - 1); return calc(`${P(b, 2)} − ${a}`, v - a, [2 * b - a, v + a, v, (b + 1) * (b + 1) - a], r, M(E_PUIS, { e1: `${P(b, 2)} = ${v}`, e2: `${v} − ${a} = ${v - a}` }));
+    const f = ent(rc, 0, 2), b = ent(r, 2, 5), v = b * b;
+    if (f === 0) { const a = ent(r, 2, 10); return calc(`${a} + ${P(b, 2)}`, a + v, [(a + b) * (a + b), a + 2 * b, a + b, v], r, M(E_PUIS, { e1: `${P(b, 2)} = ${v}`, e2: `${a} + ${v} = ${a + v}` })); }
+    if (f === 1) { const c = ent(r, 2, 5); if (c * v > 50) return null; return calc(`${c} ∙ ${P(b, 2)}`, c * v, [c * b * c * b, c * b * 2, c + v, c * b], r, M(E_PUIS, { e1: `${P(b, 2)} = ${v}`, e2: `${c} ∙ ${v} = ${c * v}` })); }
+    const a = ent(r, 1, Math.min(10, v - 1)); return calc(`${P(b, 2)} − ${a}`, v - a, [2 * b - a, v + a, v, (b + 1) * (b + 1) - a], r, M(E_PUIS, { e1: `${P(b, 2)} = ${v}`, e2: `${v} − ${a} = ${v - a}` }));
   });
   sorte('prio-par-puis', 'Priorités : parenthèses et puissance', 'prio', 2.5, (r, rc) => {
     const f = ent(rc, 0, 3);
-    if (f === 0) { const a = ent(r, 1, 6), b = ent(r, 1, 6), s = a + b; if (s > 12) return null; return calc(`(${a} + ${b})${sup(2)}`, s * s, [a * a + b * b, s * 2, a + b * b, (s + 1) * (s + 1)], r, M(E_PAR, { e1: `${a} + ${b} = ${s}`, e2: `${P(s, 2)} = ${s * s}` })); }
-    if (f === 1) { const b = ent(r, 1, 6), d = ent(r, 2, 9), a = b + d; return calc(`(${a} − ${b})${sup(2)}`, d * d, [a * a - b * b, d * 2, a - b * b > 0 ? a - b * b : d * d + d, (d + 1) * (d + 1)], r, M(E_PAR, { e1: `${a} − ${b} = ${d}`, e2: `${P(d, 2)} = ${d * d}` })); }
-    if (f === 2) { const a = ent(r, 2, 5), b = ent(r, 2, 5), v = a * a * b; return calc(`${P(a, 2)} ∙ ${b}`, v, [a * 2 * b, a * b * a * b, a * a + b, a * b * 2], r, M(E_PUIS, { e1: `${P(a, 2)} = ${a * a}`, e2: `${a * a} ∙ ${b} = ${v}` })); }
-    const b = ent(r, 2, 4), a = ent(r, 2, 15), v = b * b * b; return calc(`${a} + ${P(b, 3)}`, a + v, [a + 3 * b, (a + b) * (a + b) * (a + b) < 2000 ? (a + b) * (a + b) * (a + b) : a + b * b, a + b * b, v], r, M(E_PUIS, { e1: `${P(b, 3)} = ${v}`, e2: `${a} + ${v} = ${a + v}` }));
+    if (f === 0) { const a = ent(r, 1, 6), b = ent(r, 1, 6), s = a + b; if (s > 7) return null; return calc(`(${a} + ${b})${sup(2)}`, s * s, [a * a + b * b, s * 2, a + b * b, (s + 1) * (s + 1)], r, M(E_PAR, { e1: `${a} + ${b} = ${s}`, e2: `${P(s, 2)} = ${s * s}` })); }
+    if (f === 1) { const b = ent(r, 1, 6), d = ent(r, 2, 7), a = b + d; if (a > 10) return null; return calc(`(${a} − ${b})${sup(2)}`, d * d, [a * a - b * b, d * 2, a - b * b > 0 ? a - b * b : d * d + d, (d + 1) * (d + 1)], r, M(E_PAR, { e1: `${a} − ${b} = ${d}`, e2: `${P(d, 2)} = ${d * d}` })); }
+    if (f === 2) { const a = ent(r, 2, 5), b = ent(r, 2, 5), v = a * a * b; if (v > 50) return null; return calc(`${P(a, 2)} ∙ ${b}`, v, [a * 2 * b, a * b * a * b, a * a + b, a * b * 2], r, M(E_PUIS, { e1: `${P(a, 2)} = ${a * a}`, e2: `${a * a} ∙ ${b} = ${v}` })); }
+    const b = ent(r, 2, 3), a = ent(r, 2, 10), v = b * b * b; return calc(`${a} + ${P(b, 3)}`, a + v, [a + 3 * b, (a + b) * (a + b) * (a + b) < 2000 ? (a + b) * (a + b) * (a + b) : a + b * b, a + b * b, v], r, M(E_PUIS, { e1: `${P(b, 3)} = ${v}`, e2: `${a} + ${v} = ${a + v}` }));
   });
   sorte('calc-add', 'Calcul mental : additions et soustractions', 'calc', 2, (r, rc) => {
-    if (rc() < 0.5) { const a = ent(r, 15, 89), b = ent(r, 12, 79); if ((a % 10) + (b % 10) < 10 && r() < 0.7) return null;   const s = a + b; return calc(`${a} + ${b}`, s, [s - 10, s + 10, s - 1, s + 1], r, `${a} + ${b} = ${s}`); }
-    const a = ent(r, 41, 150), b = ent(r, 12, Math.min(89, a - 5)), d = a - b; if (d <= 0) return null; return calc(`${a} − ${b}`, d, [d + 10, d - 10 > 0 ? d - 10 : d + 20, d + 2, d - 1 > 0 ? d - 1 : d + 3], r, `${a} − ${b} = ${d}`);
+    if (rc() < 0.5) { const a = ent(r, 12, 69), b = ent(r, 11, 39), s = a + b; if (s > 90 || (a % 10) + (b % 10) > 9 && r() < 0.5) return null;   return calc(`${a} + ${b}`, s, [s - 10, s + 10, s - 1, s + 1], r, `${a} + ${b} = ${s}`); }
+    const a = ent(r, 25, 90), b = ent(r, 11, Math.min(39, a - 5)), d = a - b; if (a % 10 < b % 10 && r() < 0.5) return null; return calc(`${a} − ${b}`, d, [d + 10, d - 10 > 0 ? d - 10 : d + 20, d + 2, d - 1 > 0 ? d - 1 : d + 3], r, `${a} − ${b} = ${d}`);
   });
   sorte('calc-mult', 'Calcul mental : multiplications', 'calc', 2, (r, rc) => {
-    if (rc() < 0.5) { const a = ent(r, 12, 49), b = ent(r, 2, 6), v = a * b, d = a - a % 10, u = a % 10; return calc(`${a} ∙ ${b}`, v, [v + b, v - b, v + 10, d * b + u, a * (b + 1)], r, u ? `${a} ∙ ${b} = ${d} ∙ ${b} + ${u} ∙ ${b} = ${d * b} + ${u * b} = ${v}` : `${a} ∙ ${b} = ${v}`); }
-    const a = ent(r, 2, 9), b = un(r, [10, 100, 20, 30, 50]), v = a * b; return calc(`${a} ∙ ${b}`, v, [v * 10, v / 10, a + b, v + b], r, `${a} ∙ ${b} = ${v}`);
+    if (rc() < 0.5) { const a = ent(r, 11, 35), b = ent(r, 2, 5), v = a * b, d = a - a % 10, u = a % 10; if (v > 75) return null; return calc(`${a} ∙ ${b}`, v, [v + b, v - b, v + 10, d * b + u, a * (b + 1)], r, u ? `${a} ∙ ${b} = ${d} ∙ ${b} + ${u} ∙ ${b} = ${d * b} + ${u * b} = ${v}` : `${a} ∙ ${b} = ${v}`); }
+    const a = ent(r, 2, 9), b = un(r, [10, 100, 20, 30, 50]), v = a * b; if (b % 100 && b !== 10 && v > 150) return null; return calc(`${a} ∙ ${b}`, v, [v * 10, v / 10, a + b, v + b], r, `${a} ∙ ${b} = ${v}`);
   });
   sorte('calc-div', 'Calcul mental : divisions', 'calc', 1.5, (r, rc) => {
-    const c = ent(r, 2, 6), q = rc() < 0.5 ? ent(r, 11, 25) : ent(r, 3, 9) * 10, a = c * q; return calc(`${a} : ${c}`, q, [q + 1, q - 1, q * 10, q + 10, a - c], r, `${c} ∙ ${q} = ${a}`);
+    const c = ent(r, 2, 5), dizaines = rc() >= 0.5, q = dizaines ? ent(r, 2, 9) * 10 : ent(r, 11, 25), a = c * q; if (a > (dizaines ? 200 : 60)) return null; return calc(`${a} : ${c}`, q, [q + 1, q - 1, q * 10, q + 10, a - c], r, `${c} ∙ ${q} = ${a}`);
   });
   sorte('calc-puis', 'Calcul mental : une puissance', 'calc', 1.5, (r) => {
-    const [b, n] = un(r, [[2, 3], [2, 4], [2, 5], [3, 2], [3, 3], [4, 2], [4, 3], [5, 2], [5, 3], [6, 2], [7, 2], [8, 2], [9, 2], [10, 2], [10, 3]]), v = Math.round(Math.pow(b, n));
+    const [b, n] = un(r, [[2, 3], [2, 4], [3, 2], [3, 3], [4, 2], [5, 2], [6, 2], [7, 2], [8, 2], [9, 2], [10, 2], [10, 3]]), v = Math.round(Math.pow(b, n));
     return calc(P(b, n), v, [b * n, b + n, Math.round(Math.pow(b, n - 1)), Math.round(Math.pow(n, b)), b * n * 2], r, `${P(b, n)} = ${Array(n).fill(b).join(' ∙ ')} = ${nb(v)}`);
   });
   const T_COMPLETE = ['Complète', 'Complete', 'Completa', 'Доповни', 'کامل کن'];
@@ -5055,7 +5060,7 @@ const QUESTIONS = (function () {
   const T_GRAND = ['Quel est le plus grand nombre ?', 'Which number is the largest?', '¿Cuál es el número más grande?', 'Яке число найбільше?', 'بزرگ‌ترین عدد کدام است؟'];
   const T_PETIT = ['Quel est le plus petit nombre ?', 'Which number is the smallest?', '¿Cuál es el número más pequeño?', 'Яке число найменше?', 'کوچک‌ترین عدد کدام است؟'];
   function aComparer(r, rc) {
-    if (rc() < 0.33) {
+    if (rc() < 0.5) {
       const e = ent(r, 0, 12), a = ent(r, 1, 9), b = ent(r, 1, 9), c = ent(r, 1, 9);
       const m = [[e, `${a}`], [e, `${a}${b}`], [e, `${b}${a}`], [e, `${a}0${b}`], [e, `0${a}${b}`], [e, `${a}${c}`], [e + 1, `${a}`], [e, `${b}`]];
       return melange(r, m).map(([x, d]) => ({ v: x + Number('0.' + d), s: ecrisNb(String(x), d) }));
@@ -5076,7 +5081,7 @@ const QUESTIONS = (function () {
   const PAR_ID = {}; S.forEach(s => { PAR_ID[s.id] = s; });
   const FAMILLES = [['liv', 'Livrets'], ['nombres', 'Écrire les nombres'], ['comp', 'Comparer des nombres'], ['prio', 'Priorités des opérations'], ['calc', 'Calcul mental']];
   const CLASSES = [
-    { id: '1051', part: [['liv', 0.7], ['nombres', 0.15], ['comp', 0.15]] },
+    { id: '1051', part: [['liv', 0.77], ['nombres', 0.15], ['comp', 0.08]] },
     { id: '1052', part: [['prio', 0.7], ['calc', 0.3]] }];
   const esp = s => s.replace(/ ([?!:;])/g, NB + '$1');
   const cinq = x => Array.isArray(x) ? x : partout(String(x));
@@ -6045,11 +6050,12 @@ const JEU = (function () {
   function sortesPossibles() {
     if (!CLASSES) return SORTES.filter(s => s.id !== derniereSorte && !(famillesRecentes.length >= 2 && famillesRecentes[0] === s.famille && famillesRecentes[1] === s.famille)).map(s => [s, s.poids]);
     const K = QUESTIONS.CLASSES.find(k => k.id === profil.classe) || QUESTIONS.CLASSES[0], l = [];
-    for (const [f, part] of K.part) {
-      const fam = SORTES.filter(s => s.famille === f); let tot = 0; for (const s of fam) tot += s.poids;
-      if (part < 0.5 && famillesRecentes[0] === f) continue;
-      for (const s of fam) if (s.id !== derniereSorte) l.push([s, part * s.poids / tot]);
-    }
+    const petites = K.part.map(([f, p]) => p >= 0.5 ? null : famillesRecentes[0] === f ? 0 : p / (1 - p)), grande = 1 - petites.reduce((a, p) => a + (p || 0), 0);
+    K.part.forEach(([f], i) => {
+      const part = petites[i] === null ? grande : petites[i]; if (!part) return;
+      const fam = SORTES.filter(s => s.famille === f && s.id !== derniereSorte); let tot = 0; for (const s of fam) tot += s.poids;
+      for (const s of fam) l.push([s, part * s.poids / tot]);
+    });
     return l;
   }
   let paquet = [];
